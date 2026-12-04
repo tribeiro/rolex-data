@@ -180,11 +180,7 @@ impl AvailableScript {
     ) -> Result<Vec<AvailableScript>, Box<dyn StdError>> {
         let efd_auth = EfdAuth::new(efd_name).await?;
 
-        let influxdb_url = format!(
-            "https://{}:{}/influxdb/query",
-            efd_auth.get_host(),
-            efd_auth.get_port(),
-        );
+        let influxdb_url = efd_auth.query_url();
         // Create a reqwest client
         let client = Client::new();
 
