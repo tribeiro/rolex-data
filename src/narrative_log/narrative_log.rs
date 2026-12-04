@@ -33,7 +33,7 @@ pub struct NarrativeLog {
     components: Option<Vec<String>>,
     primary_software_components: Option<Vec<String>>,
     primary_hardware_components: Option<Vec<String>>,
-    category: String,
+    category: Option<String>,
     time_lost_type: Option<String>,
     components_json: Option<HashMap<String, Value>>,
 }
@@ -145,6 +145,22 @@ mod tests {
         assert_eq!(narrative_log.components, None);
         assert_eq!(narrative_log.primary_software_components, None);
         assert_eq!(narrative_log.primary_hardware_components, None);
+        assert_eq!(narrative_log.category.as_deref(), Some("None"));
+    }
+
+    #[test]
+    fn test_deserialize_null_category() {
+        // Entries created by the Watcher send a JSON null category,
+        // instead of the "None" string sent by LOVE.
+        let narrative_log_json = r#"{"id":"07d413e2-809d-452a-9e18-abf1e24af7b3","site_id":"summit","message_text":"alarm:eStop.ATPneumatics severity=4 ATPneumatics ENABLED and eStop triggered.","level":50,"tags":["watcher","alarm","make_log_entry"],"urls":[],"time_lost":0.0,"date_begin":"2026-12-02T18:27:13.753992","user_id":"saluser@watcher-94mnt","user_agent":"Watcher","is_human":false,"is_valid":true,"date_added":"2026-12-02T18:27:13.771318","date_invalidated":null,"parent_id":null,"systems":null,"subsystems":null,"cscs":null,"date_end":"2026-12-02T18:27:13.753992","components":null,"primary_software_components":null,"primary_hardware_components":null,"category":null,"time_lost_type":null,"components_json":null}"#;
+
+        let narrative_log: NarrativeLog = serde_json::from_str(narrative_log_json).unwrap();
+
+        assert_eq!(narrative_log.user_agent, "Watcher");
+        assert_eq!(narrative_log.is_human, false);
+        assert_eq!(narrative_log.category, None);
+        assert_eq!(narrative_log.time_lost_type, None);
+        assert!(narrative_log.components_json.is_none());
     }
 
     #[test]
